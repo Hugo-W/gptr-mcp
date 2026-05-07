@@ -18,6 +18,16 @@ from gpt_researcher import GPTResearcher
 # Load environment variables
 load_dotenv()
 
+via_openrouter = False
+openrouter_headers = {}
+if os.getenv('OPENAI_BASE_URL') and 'openrouter' in os.getenv('OPENAI_BASE_URL'):
+    via_openrouter=True
+    openrouter_headers={
+            "HTTP-Referer": "https://docs.gpt.dev", # Your app's URL
+            "X-OpenRouter-Title": "GPT Researcher", # Your app's display name
+            "X-OpenRouter-Categories": "writing-assistant,personal-agent",
+    }
+
 from utils import (
     research_store,
     create_success_response, 
@@ -68,7 +78,7 @@ async def research_resource(topic: str) -> str:
     logger.info(f"Conducting new research for resource on topic: {topic}")
     
     # Initialize GPT Researcher
-    researcher = GPTResearcher(topic)
+    researcher = GPTResearcher(topic, headers=openrouter_headers if via_openrouter else None)
     
     try:
         # Conduct the research
@@ -109,7 +119,7 @@ async def deep_research(query: str) -> Dict[str, Any]:
     research_id = str(uuid.uuid4())
     
     # Initialize GPT Researcher
-    researcher = GPTResearcher(query)
+    researcher = GPTResearcher(query, headers=openrouter_headers if via_openrouter else None)
     
     # Start research
     try:
@@ -156,7 +166,7 @@ async def quick_search(query: str) -> Dict[str, Any]:
     search_id = str(uuid.uuid4())
     
     # Initialize GPT Researcher
-    researcher = GPTResearcher(query)
+    researcher = GPTResearcher(query, headers=openrouter_headers if via_openrouter else None)
     
     try:
         # Perform quick search
@@ -284,14 +294,17 @@ def run_server():
     # Determine transport based on environment
     transport = os.getenv("MCP_TRANSPORT", "stdio").lower()
     
+    # Get port from environment, default to 8000
+    port = int(os.getenv("MCP_PORT", "8000"))
+    
     # Auto-detect Docker environment
     if os.path.exists("/.dockerenv") or os.getenv("DOCKER_CONTAINER"):
         transport = "sse"
         logger.info("Docker environment detected, using SSE transport")
     
     # Add startup message
-    logger.info(f"Starting GPT Researcher MCP Server with {transport} transport...")
-    print(f"🚀 GPT Researcher MCP Server starting with {transport} transport...")
+    logger.info(f"Starting GPT Researcher MCP Server with {transport} transport on port {port}...")
+    print(f"🚀 GPT Researcher MCP Server starting with {transport} transport on port {port}...")
     print("   Check researcher_mcp_server.log for details")
 
     # Let FastMCP handle the event loop
@@ -300,9 +313,9 @@ def run_server():
             logger.info("Using STDIO transport (Claude Desktop compatible)")
             mcp.run(transport="stdio")
         elif transport == "sse":
-            mcp.run(transport="sse", host="0.0.0.0", port=8000)
+            mcp.run(transport="sse", host="0.0.0.0", port=port)
         elif transport == "streamable-http":
-            mcp.run(transport="streamable-http", host="0.0.0.0", port=8000)
+            mcp.run(transport="streamable-http", host="0.0.0.0", port=port)
         else:
             raise ValueError(f"Unsupported transport: {transport}")
             

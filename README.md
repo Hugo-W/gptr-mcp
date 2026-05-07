@@ -254,6 +254,12 @@ When using SSE or HTTP transports:
 - **SSE Endpoint**: `GET /sse` (get session ID)
 - **MCP Messages**: `POST /messages/?session_id=YOUR_SESSION_ID`
 
+### Running as OpenAPI with MCPO bridge (e.g. for OWUI)
+
+```bash
+uvx mcpo --port 8001 -- uv run python server.py
+```
+
 ### Best Practices
 
 1. **Local Development**: Use default STDIO for Claude Desktop
