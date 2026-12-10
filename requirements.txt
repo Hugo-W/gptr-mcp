@@ -12,7 +12,7 @@ exa-py
 langchain-mistralai
 
 # MCPO Proxy for OpenAPI schema
-mcpo>=0.1.0
+mcpo>=0.0.22
 
 # Utility dependencies
 loguru>=0.7.0

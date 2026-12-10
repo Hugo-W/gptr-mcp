@@ -1,0 +1,18 @@
+[project]
+name = "gptr-mcp"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "exa-py>=2.30.0",
+    "fastapi>=0.103.1",
+    "fastmcp>=2.8.0",
+    "gpt-researcher>=0.14.0",
+    "httpx>=0.24.0",
+    "langchain-mistralai>=1.2.0",
+    "loguru>=0.7.0",
+    "mcpo>=0.0.22",
+    "pydantic>=2.3.0",
+    "python-dotenv>=1.2.4",
+    "sseclient-py>=1.7.0",
+    "uvicorn>=0.23.2",
+]
